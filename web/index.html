@@ -6,7 +6,7 @@
     <title>Vancouver SeaBus Schedules and Passenger Counts · {{TITLE}}</title>
     <meta name="description" content="{{DESCRIPTION}}" />
     <link rel="stylesheet" href="./style.css" />
-    <script type="module" src="./app.mjs?v=crossing-planner"></script>
+    <script type="module" src="./app.mjs?v=route-summary"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 </head>
   <body data-tool="{{TOOL_ID}}">
@@ -17,9 +17,11 @@
       </nav>
     </header>
     <main>
-      <h1>Vancouver SeaBus Schedules and Passenger Counts</h1>
+      <div class="intro">
+        <h1>Vancouver SeaBus Schedules and Passenger Counts</h1>
+        <p class="lead">Find a scheduled sailing between downtown Vancouver and North Vancouver, or <a href="#seabus-profile">see when the SeaBus was busiest</a>.</p>
+      </div>
       <!-- place-example -->
-      <p class="lead">Find a scheduled sailing between downtown Vancouver and North Vancouver, or <a href="#seabus-profile">see when the SeaBus was busiest</a>.</p>
       <section class="report">
         <h2>Find a SeaBus crossing</h2>
         <p>
@@ -36,7 +38,7 @@
             >From Pacific time<input id="time" type="time" value="08:00"
           /></label>
         </div>
-        <p id="finding" role="status" class="finding">Looking up scheduled sailings…</p>
+        <div id="finding" role="status" class="finding">Looking up scheduled sailings…</div>
         <p id="edition" class="edition"></p>
         <details>
           <summary>Sailings from this time</summary>

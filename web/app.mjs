@@ -1,7 +1,14 @@
 import "./harbour.mjs";
 import { chooseDate, clock, localToday, mins } from "./schedule.mjs";
-import { by, row, read } from "./ui.mjs";
+import { by, node, row, read } from "./ui.mjs";
 import { sailings } from "./model.mjs";
+
+function crossingStop(label, terminal, minutes) {
+  const stop = node("p", null, "crossing-stop");
+  stop.append(node("span", `${label} ${terminal}`), node("strong", clock(minutes)));
+  return stop;
+}
+
 try {
   const data = await read("schedule"),
     date = by("date");
@@ -25,32 +32,41 @@ try {
     data.retrieved;
   function draw() {
     by("sailrows").replaceChildren();
+    const finding = by("finding");
+    const from = by("time").value;
     if (
       !date.value ||
       date.value < data.start ||
       date.value > data.end ||
-      !by("time").value
+      !from
     ) {
-      by("finding").textContent =
+      finding.textContent =
         "Choose a date within the published timetable and a departure time.";
       return;
     }
-    const list = sailings(
-      data,
-      date.value,
-      by("terminal").value,
-      mins(by("time").value),
-    );
     const terminal = by("terminal").value;
+    const list = sailings(data, date.value, terminal, mins(from));
+    if (!list.length) {
+      finding.textContent = "No remaining departures in this date and next-day timetable.";
+      return;
+    }
+
     const destination = terminal === "Waterfront" ? "Lonsdale Quay" : "Waterfront";
-    by("finding").textContent = list.length
-      ? `Next scheduled departure from ${terminal} at or after ${clock(mins(by("time").value))} on ${date.value}: ${clock(list[0][0])}. Arrives at ${destination} at ${clock(list[0][1])}. ` +
-        (list[1]
-          ? "The following sailing is " +
-            (list[1][0] - list[0][0]) +
-            " minutes later."
-          : "No following sailing in the available timetable.")
-      : "No remaining departures in this date and next-day timetable.";
+    const [[departure, arrival], following] = list;
+    const title = node("p", `Next scheduled departure · ${date.value} from ${clock(mins(from))}`);
+    const crossing = node("div", null, "crossing");
+    const route = node("span", null, "crossing-route");
+    route.setAttribute("aria-hidden", "true");
+    crossing.append(
+      crossingStop("Departs from", terminal, departure),
+      route,
+      crossingStop("Arrives at", destination, arrival),
+    );
+    const followUp = node("p", following
+      ? `The following sailing is ${following[0] - departure} minutes later.`
+      : "No following sailing in the available timetable.");
+    finding.replaceChildren(title, crossing, followUp);
+
     by("sailrows").replaceChildren(
       ...list
         .filter(

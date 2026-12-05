@@ -36,13 +36,20 @@ def main():
                 page.select_option("#terminal","Lonsdale Quay")
                 page.locator("#sailrows tr").first.wait_for(state="attached")
                 assert "Next scheduled departure" in page.locator("#finding").inner_text()
-                assert "Arrives at Waterfront" in page.locator("#finding").inner_text()
+                stops = page.locator("#finding .crossing-stop")
+                assert stops.first.locator("span").inner_text() == "Departs from Lonsdale Quay"
+                assert stops.last.locator("span").inner_text() == "Arrives at Waterfront"
+                first_sailing = page.locator("#sailrows tr").first
+                assert stops.first.locator("strong").inner_text() == first_sailing.locator("th").text_content()
+                assert stops.last.locator("strong").inner_text() == first_sailing.locator("td").first.text_content()
                 assert page.locator("#date").input_value() in page.locator("#finding").inner_text()
                 assert page.locator("#srows tr").count() == 24
                 page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
+                page.set_viewport_size({"width": 320, "height": 700})
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 assert not errors, errors
                 for slug,terminal in [('waterfront-to-lonsdale-quay','Waterfront'),('lonsdale-quay-to-waterfront','Lonsdale Quay')]:
                     page.goto(f'http://127.0.0.1:{server.server_port}/seabusclock/{slug}.html')
