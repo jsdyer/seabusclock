@@ -1,5 +1,5 @@
 import "./harbour.mjs";
-import { chooseDate, clock, localToday, mins } from "./schedule.mjs";
+import { chooseDate, clock, vancouverTime, mins } from "./schedule.mjs";
 import { by, node, row, read } from "./ui.mjs";
 import { sailings } from "./model.mjs";
 
@@ -15,13 +15,12 @@ try {
   date.min = data.start;
   date.max = data.end;
   const preset = document.body.dataset;
+  const local = vancouverTime();
   if (preset.terminal) by("terminal").value = preset.terminal;
   date.value = preset.scheduleDate >= data.start && preset.scheduleDate <= data.end
-    ? preset.scheduleDate : chooseDate(data);
-  if (!preset.terminal && date.value === localToday()) {
-    by("time").value = new Intl.DateTimeFormat("en-GB", {
-      timeZone: "America/Vancouver", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
-    }).format(new Date());
+    ? preset.scheduleDate : chooseDate(data, local.date);
+  if (!preset.terminal && date.value === local.date) {
+    by("time").value = local.time;
   }
   by("edition").textContent =
     "Schedule " +

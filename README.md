@@ -4,7 +4,10 @@
 
 <!-- coolcode:guide -->
 Compare fall weekday volumes in each direction, then select a terminal and service date to see the scheduled wait after a missed sailing.
+The opening service date follows Vancouver local time, even if you are travelling.
 <!-- /coolcode:guide -->
+
+The timetable uses [B.C. Pacific time](https://news.gov.bc.ca/releases/2026CITZ0009-001073). Since March 8, 2026 at 10:00 UTC, Vancouver stays on UTC−7 through winter. The browser applies this offset even with older time zone data. Earlier instants use the historical America/Vancouver rules. Published schedule times are already local and stay unchanged.
 
 Direct examples
 
